@@ -27,14 +27,14 @@ role_v2:
 topic_v2:
   - id: eddd9b14-83bd-4ff4-9072-54a4a484abb7
     internal-label: Administration
-source-git-commit: 5620f050ba834be3f6648650b5cc7d781ea394bf
+source-git-commit: 8987917abd2a56b0a10101667a69c195f813c6e5
 workflow-type: tm+mt
-source-wordcount: '371'
-ht-degree: 8%
+source-wordcount: '473'
+ht-degree: 6%
 ---
 # 字段类型
 
-下表介绍了Marketo中可用的字段类型。 有关详细信息，请参阅[自定义字段类型术语表](https://experienceleague.adobe.com/zh-hans/docs/marketo/using/product-docs/administration/field-management/custom-field-type-glossary)和按字段类型[&#128279;](https://nation.marketo.com/t5/knowledgebase/marketo-field-limits-by-field-type/ta-p/251613)列出的Marketo字段限制。
+下表介绍了Marketo中可用的字段类型。 有关详细信息，请参阅[自定义字段类型术语表](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/field-management/custom-field-type-glossary)和按字段类型](https://nation.marketo.com/t5/knowledgebase/marketo-field-limits-by-field-type/ta-p/251613)列出的[Marketo字段限制。
 
 | 字段类型 | 描述 | 示例 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ ht-degree: 8%
 | 电子邮件 | 接受电子邮件地址的字符串字段 | <example@example.com> |
 | 浮点值 | 一个数字字段，包含实数并且可以使用小数位。 | 10.4 |
 | 整数 | 整数 | 10 |
-| 公式 | 其值通过处理潜在客户记录上存在的其他字段的数据而生成的字段。 它们不会导出，并且无法在Smart Campaigns中使用。 | 查看此[文章](https://experienceleague.adobe.com/zh-hans/docs/marketo/using/product-docs/administration/field-management/create-and-use-a-concatenated-string-formula-field) |
+| 公式 | 其值通过处理潜在客户记录上存在的其他字段的数据而生成的字段。 它们不会导出，并且无法在Smart Campaigns中使用。 | 查看此[文章](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/field-management/create-and-use-a-concatenated-string-formula-field) |
 | 百分比 | 以整数表示的百分比 | 30 |
 | URL | 一个文本字段，用于限制对URL的输入，包括URL的协议。 | <http://example.com/> |
 | 电话 | 电话号码 | 111-111-1111 |
@@ -53,3 +53,8 @@ ht-degree: 8%
 | 货币 | 浮动字段，表示为Marketo订阅选择的默认货币类型 | 10.40 |
 | 日期 | 用于日期。 遵循W3C格式。 | 2010-05-07 |
 | 参考 | 包含指向另一条记录的键（外键）的字符串字段。 | 联系公司 |
+
+Date和DateTime值必须在`1000-01-01`到`9999-12-31`之间。
+在转换到America/Chicago后，包含的DateTime范围是`1000-01-01T00:00:00`到`9999-12-31T23:59:59`。 日期值不会转换为时区。
+
+在直接对象服务写入时，将跳过此范围以外的ISO形状的Date和DateTime值。 更新将保留现有值，并使用常规默认值创建。 其他格式不正确的值将保留其现有处理。 发送显式`null`仅将该属性设置为SQL `NULL`，并且不会删除记录。 对于MktSync写入，超出范围的日期和DateTime值将作为显式的`null`发送。
