@@ -1,6 +1,6 @@
 ---
 title: Marketo Engage MCP 服务器
-description: 了解如何使用Marketo Engage MCP服务器将AI助手连接到Marketo。 使用Marketo凭据配置Claude Desktop、Cursor、Claude Code或VS代码。
+description: 了解如何将AI助手连接到Marketo Engage MCP服务器并配置客户端凭据。
 exl-id: ab446e56-6250-4af5-b03e-162991d09a5c
 autotag-review: '2026-06-02T13:31:15.329Z'
 TQID: 'https://experienceleague.adobe.com/PJJm7yv8HmbwMB2fsnfDCXs8zprDJK5Q5z2uiiCJRZI'
@@ -34,19 +34,19 @@ role_v2:
 topic_v2:
   - id: bbbea26f-9621-49eb-9ab8-e06fb3bbce8c
     internal-label: Artificial intelligence
-source-git-commit: 1cdb28422994b772a0fa430e213facaf26817952
+source-git-commit: bb542198749449d8e6b3281e76c8624ad488141c
 workflow-type: tm+mt
-source-wordcount: '2556'
+source-wordcount: '2485'
 ht-degree: 0%
 ---
 
 # [!DNL Marketo Engage] MCP服务器
 
-模型上下文协议(Model Context Protocol， MCP)是一种将AI工具连接到外部服务的开放标准。 [!DNL Marketo] MCP服务器将您的AI助手连接到[!DNL Marketo]。 它支持跨资产管理、潜在客户数据和营销活动自动化的操作。 有关异常和可用性要求，请参阅[支持的MCP操作](mcp-server-operations.md)。
+模型上下文协议(Model Context Protocol， MCP)是一种将AI工具连接到外部服务的开放标准。 [!DNL Marketo Engage] MCP服务器将您的AI助手连接到[!DNL Marketo]。 使用此页可以配置和验证连接。 有关工具发现、可用性要求和营销提示示例，请参阅[MCP操作和提示示例](mcp-server-operations.md)。
 
 当您的AI工具调用MCP服务器时，服务器使用该请求中的凭据执行相应的REST API调用。 您无需安装、部署或运行服务器端软件。
 
-有关如何使用Marketo AI和Marketo Engage MCP服务器处理数据的更多信息，请参阅[数据信息](https://experienceleague.adobe.com/zh-hans/docs/marketo/using/product-docs/marketo-ai/data-information)页。
+有关如何使用Marketo AI和Marketo Engage MCP服务器处理数据的更多信息，请参阅[数据信息](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/marketo-ai/data-information)页。
 
 >[!IMPORTANT]
 >
@@ -54,17 +54,22 @@ ht-degree: 0%
 >将MCP客户端或服务器连接到Adobe产品是客户选择的配置，客户负责评估任何MCP集成的安全性和适用性。 Adobe对于因错误配置、滥用MCP、第三方实施中的漏洞或通过支持MCP的工作流执行的意外操作而产生的问题，概不负责。
 >为了降低风险，Adobe鼓励您在生产使用之前在沙盒环境中测试集成，并在确认或依赖集成之前，仔细审查和验证所有MCP启动的操作和响应。
 
-## MCP基础知识
+## 用例
 
->将MCP想象为用于AI应用程序的USB-C端口。 USB-C提供了一种标准化方式将您的设备连接到各种外围设备和附件，而MCP提供了一种标准化方式将AI模型连接到数据源和工具。 — [模型上下文协议](https://modelcontextprotocol.io/docs/getting-started/intro){target="_blank"}
+要查找角色的提示，请参阅[按角色提示示例](mcp-server-operations.md#prompt-examples)。
 
-MCP允许AI工具同时连接到多个外部服务。 例如，AI助手可以：
+服务器提供对[!DNL Marketo]数据和操作的访问权限。 AI助手使用返回的数据来分析结果或协调工作流。 示例包括：
 
-* 连接到文字处理器以进行AI辅助文档生成
-* 连接到动画工具（如Blender）以构建可视化图表
-* 连接到Adobe After Effects以进行视频编辑
+| 角色 | 目标 | 工作流示例 |
+| ---- | ---- | ---------------- |
+| 营销用户 | 了解实例 | 检查项目、文件夹、渠道和商机的记录活动。 |
+| 营销用户 | 分析性能 | 比较已定义报告时间范围内的电子邮件参与情况，并准备可下载的报告。 |
+| 营销用户 | 准备营销资产 | 创建项目、构建受众或准备注册表单以供审阅。 |
+| 管理员 | 管理共享资源 | 在更改项目标记、区域项目副本和多个营销活动使用的智能列表之前，请对其进行审核。 |
+| Developer | 更新营销活动配置 | 检查智能列表规则或营销活动流设置，并应用已批准的更改。 |
+| 管理员或开发人员 | 跨系统合并数据 | 将营销活动与CRM结果进行比较，或为已批准的[!DNL Slack]目标准备潜在客户摘要。 |
 
-任何应用程序都可以实施MCP以向AI工具公开数据和操作。
+CRM访问、[!DNL Slack]消息传递和文件生成需要在AI助手中拥有单独的工具和权限。 它们不是[!DNL Marketo] MCP服务器提供的功能。 在尝试工作流之前发现可用的工具，并在批准更改和数据共享目标之前对其进行审核。
 
 ## [!DNL Marketo Engage] MCP执行和不执行的操作
 
@@ -86,12 +91,14 @@ MCP允许AI工具同时连接到多个外部服务。 例如，AI助手可以：
 * 在请求之间存储或保留凭据、请求数据或会话状态
 * 要求您安装、部署或管理任何服务器端软件
 
-根据API使用情况，MCP可能会传输数据，包括潜在的敏感字段，但B2B数据涉及客户业务数据，而不涉及PII数据。
+MCP请求和响应可以包括潜在客户级别的数据和个人信息。 仅请求任务所需的字段，并在导出数据或与其他服务共享数据之前按照贵组织的策略操作。
 
 ## 先决条件
 
 * 启用了REST API访问权限的[!DNL Marketo]实例
+* 为您的Munchkin帐户ID启用了MCP访问
 * 在[!DNL Marketo] LaunchPoint中创建API凭据的管理员访问权限
+* 一个兼容MCP的人工智能客户端，它支持可流式处理的HTTP和自定义请求标头，或如下所述的Claude Desktop桥
 * 对MCP服务器URL的网络访问： `https://marketo-mcp.adobe.io/mcp`
 
 ## 获取Marketo凭据
@@ -107,8 +114,8 @@ MCP允许AI工具同时连接到多个外部服务。 例如，AI助手可以：
 ### 客户端ID和客户端密码
 
 1. 转到&#x200B;**[!UICONTROL Admin]** > **[!UICONTROL LaunchPoint]**。
-1. 选择您的API服务。 如果没有服务类型，请选择&#x200B;**[!UICONTROL New]** > **[!UICONTROL New Service]**，选择&#x200B;**[!UICONTROL Custom]**&#x200B;作为服务类型，并分配一个专用的API用户。
-1. 选择&#x200B;**[!UICONTROL View Details]**&#x200B;并复制&#x200B;**[!UICONTROL Client ID]**&#x200B;和&#x200B;**[!UICONTROL Client Secret]**&#x200B;值。
+1. Select您的API服务。 如果没有服务类型，请选择&#x200B;**[!UICONTROL New]** > **[!UICONTROL New Service]**，选择&#x200B;**[!UICONTROL Custom]**&#x200B;作为服务类型，并分配一个专用的API用户。
+1. Select **[!UICONTROL View Details]**&#x200B;并复制&#x200B;**[!UICONTROL Client ID]**&#x200B;和&#x200B;**[!UICONTROL Client Secret]**&#x200B;值。
 
 ### Munchkin帐户ID
 
@@ -178,7 +185,7 @@ MCP允许AI工具同时连接到多个外部服务。 例如，AI助手可以：
 }
 ```
 
-在光标中打开&#x200B;**[!UICONTROL Customize]**&#x200B;并确认服务器已打开。 有关详细信息，请参阅[Cursor MCP配置](https://cursor.com/docs/context/mcp){target="_blank"}。
+确认已在客户端的MCP设置中打开服务器。 有关详细信息，请参阅[Cursor MCP配置](https://cursor.com/docs/context/mcp){target="_blank"}。
 
 >[!TAB 克劳德代码CLI]
 
@@ -195,6 +202,8 @@ claude mcp add --transport http marketo \
 ```
 
 该命令会为当前项目添加服务器和您的用户帐户。 要使其在项目间可用，请添加`--scope user`。 在Claude Code中，运行`/mcp`以检查连接。 有关详细信息，请参阅[克劳德代码MCP配置](https://code.claude.com/docs/en/mcp){target="_blank"}。
+
+该命令将提供的标头值存储在客户端配置中。
 
 >[!TAB OpenAI代码]
 
@@ -246,9 +255,11 @@ gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp
   -H "X-Marketo-Munchkin-Id: $MARKETO_MUNCHKIN_ID"
 ```
 
+保存的标题值是凭据，而不是环境变量引用。 保护配置文件，不要将其提交到版本控制。
+
 重新启动会话并运行`/mcp`以检查连接。 有关详细信息，请参阅[Gemini CLI MCP配置](https://geminicli.com/docs/tools/mcp-server/){target="_blank"}。
 
->[!TAB 使用GitHub Copilot的 VS代码]
+>使用GitHub Copilot的[!TAB VS代码]
 
 ### 使用GitHub Copilot的VS代码 {#vscode}
 
@@ -260,6 +271,7 @@ gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp
     "marketo": {
       "type": "http",
       "url": "https://marketo-mcp.adobe.io/mcp",
+      "tools": ["*"],
       "headers": {
         "X-Marketo-Client-Id": "${MARKETO_CLIENT_ID}",
         "X-Marketo-Client-Secret": "${MARKETO_CLIENT_SECRET}",
@@ -272,15 +284,15 @@ gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp
 
 在运行VS Code或连接到服务器的远程主机的环境中设置三个环境变量。 启动新的Copilot会话并查看任何服务器信任提示。
 
-若要改用引导式安装，请运行&#x200B;**[!UICONTROL MCP: Add Server]**，选择&#x200B;**[!UICONTROL HTTP (HTTP or Server-Sent Events)]**，输入服务器URL，然后选择&#x200B;**[!UICONTROL Global]** > **[!UICONTROL Copilot Global]**。 然后，将标头添加到保存的配置。
+若要改用引导式设置，请在聊天会话中选择Copilot环境，运行&#x200B;**[!UICONTROL Chat: Open Customizations]**，然后选择&#x200B;**[!UICONTROL MCP Servers]** > **[!UICONTROL Add Server]**。 输入服务器URL并选择&#x200B;**[!UICONTROL Global]** > **[!UICONTROL Copilot Global]**。 然后，将标头添加到保存的配置。
 
-旧版本还支持&#x200B;**[!UICONTROL MCP: Open User Configuration]**&#x200B;或`.vscode/mcp.json`。 这些文件使用`servers`而不是环境变量的`mcpServers`和`${env:MARKETO_CLIENT_ID}`语法。 不要将这两种格式混用。 有关详细信息，请参阅[VS代码MCP配置](https://code.visualstudio.com/docs/agents/reference/mcp-configuration){target="_blank"}。
+本机Copilot配置使用`mcpServers`和`${MARKETO_CLIENT_ID}`引用。 编辑器管理的文件（如`.vscode/mcp.json`）使用单独的`servers`格式和`${env:MARKETO_CLIENT_ID}`引用。 Copilot工具不能直接读取这些文件；只能转发符合条件的定义。 不要将这两种格式混用。 有关详细信息，请参阅[VS代码MCP配置](https://code.visualstudio.com/docs/agents/reference/mcp-configuration){target="_blank"}。
 
 >[!TAB Copilot Studio]
 
 ### Copilot Studio
 
-在添加MCP工具之前，为代理启用创新型编排。 使用自定义连接器定义所有三个必需的[!DNL Marketo]标头。
+在添加MCP工具之前，为代理启用创新型编排。 使用自定义连接器定义所有三个必需的[!DNL Marketo]标头。 MCP载入向导的单个API密钥标头未提供所有三个值。
 
 在代理的&#x200B;**[!UICONTROL Tools]**&#x200B;页面上，选择&#x200B;**[!UICONTROL Add a tool]** > **[!UICONTROL New tool]** > **[!UICONTROL Custom connector]**。 在Power Apps中，创建一个自定义连接器并使用&#x200B;**[!UICONTROL Swagger editor]**&#x200B;输入以下定义：
 
@@ -372,78 +384,11 @@ Adobe承载[!DNL Marketo] MCP服务器并在公共URL上公开它。 任何支�
 
 连接后，请要求AI助手使用[!DNL Marketo] MCP服务器列出可用通道，而不更改任何数据。 检查工具调用及其响应，以确认请求使用了预期的服务器，并在没有连接或身份验证错误的情况下返回数据。
 
-## 可用操作
+## 可用操作 {#available-operations}
 
-连接后，您可以要求AI助手跨以下类别执行操作。 有关例外情况和可用性要求，请参阅[支持的MCP操作](mcp-server-operations.md)。
+使用连接的助手发现当前工具，而不是依赖固定的命令列表。 有关发现提示和客户端凭据限制，请参阅[发现可用的操作](mcp-server-operations.md#supported-operations)。
 
-### 表单
-
-浏览、创建、克隆和批准表单。 添加或删除字段、配置字段可见性规则以及识别表单嵌入的位置。
-
-示例提示：
-
-* &quot;显示所有批准的表单&quot;
-* “将‘与我们联系’表单克隆到第2季度Campaign文件夹”
-* 在演示请求表单中添加公司字段
-
-### 智能营销活动
-
-创建智能营销活动、配置智能列表过滤器、添加流程步骤以及激活或停用营销活动。
-
-示例提示：
-
-* “目前哪些智能营销活动处于活动状态？”
-* “在‘操作’文件夹中创建一个名为‘潜在客户评分更新’的新智能营销活动”
-* “向我显示欢迎电子邮件营销活动中的流程步骤”
-
-### 潜在客户和列表
-
-按电子邮件地址查找潜在客户、创建潜在客户记录和管理静态列表成员资格。
-
-示例提示：
-
-* “通过电子邮件查找潜在客户jane@example.com”
-* “将潜在客户ID 12345添加到第2季度MQL列表”
-* “新建一个称为夏季活动参与者的静态列表”
-
-### 项目
-
-创建、克隆和标记程序。 按类型、渠道或日期范围浏览程序。
-
-示例提示：
-
-* “将Q4网络研讨会项目克隆到2026年事件文件夹”
-* “在Campaigns文件夹中创建一个名为Summer Sale的新电子邮件项目”
-* “向我显示标记为网络研讨会的所有程序”
-
-### 电子邮件和代码片段
-
-浏览电子邮件、从模板创建电子邮件、更新内容部分和管理可重复使用的代码片段。
-
-示例提示：
-
-* “显示所有草稿电子邮件”
-* “更新欢迎电子邮件的标题部分”
-* “哪些资产使用假日促销活动片段？”
-
-### 实例结构
-
-要了解您的[!DNL Marketo]配置，请浏览文件夹、渠道、标记类型和活动类型。
-
-示例提示：
-
-* “列出Marketo中的所有文件夹”
-* &quot;显示所有可用渠道&quot;
-* “配置了哪些标记类型？”
-
-### 批量操作
-
-批量导出潜在客户数据并检查导入或导出作业状态。
-
-示例提示：
-
-* “批量导出过去30天内创建的潜在客户”
-* “检查导出作业xx的状态”
+有关面向任务的示例，包括计划、营销策划、受众、表单和报表，请参阅[提示示例](mcp-server-operations.md#prompt-examples)。
 
 ## 故障排除
 
@@ -462,11 +407,11 @@ Adobe承载[!DNL Marketo] MCP服务器并在公共URL上公开它。 任何支�
 >
 >在[!DNL Marketo]中使用专用API用户，但仅具有您的工作所需的权限。 请勿重复使用管理员凭据进行API访问。
 
-* **每个请求的凭据。** 客户端ID、客户端密钥、Munchkin ID和REST API端点将随每个请求以HTTP标头传输。 服务器不会存储或缓存这些文件。
+* **每个请求的凭据。** 客户端ID、客户端密钥和Munchkin ID将随每个请求以HTTP标头进行传输。 服务器不会保留客户凭据。
 * **多租户隔离。** 每个请求都使用自己的凭据集。 您的数据不会与任何其他用户的会话相交。
 * **Munchkin ID 允许列表。** 服务器仅接受已批准[!DNL Marketo]实例的请求。 使用未经授权的Munchkin ID的请求会被拒绝，并出现403错误。
 * **API速率限制。** MCP服务器继承[!DNL Marketo]实例的API速率限制。 使用专用API用户跟踪和管理配额消耗。
-* **将凭据保留在版本控制之外。** 如果AI工具支持使用环境变量插值(`${MARKETO_CLIENT_SECRET}`)，因此凭据不会以纯文本形式存储在存储库文件中。
+* **将凭据保留在版本控制之外。** 使用客户端支持的密钥处理或环境变量语法。 语法因客户端而异，并且安装命令中的shell扩展仍可以将文本凭据保存到配置文件中。 保护个人配置文件以及存储库文件。
 
 ## 治理和数据保留
 
