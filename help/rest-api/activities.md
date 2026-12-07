@@ -21,9 +21,9 @@ role_v2:
 topic_v2:
   - id: a004cc84-67b9-4a33-a3a7-8ec7273ef4dc
     internal-label: Metadata
-source-git-commit: 5620f050ba834be3f6648650b5cc7d781ea394bf
+source-git-commit: 653aace6d3cef4cb20c1e395a52bc85a03d2ee12
 workflow-type: tm+mt
-source-wordcount: '1740'
+source-wordcount: '1738'
 ht-degree: 0%
 ---
 # 活动
@@ -373,7 +373,7 @@ GET /rest/v1/activities/external/type/{apiName}/describe.json
 
 - **筛选器名称：**&#x200B;提供一个用第三人称过去时表示的、人类可读的唯一名称，如“已参加活动”。 LaunchPoint合作伙伴应包含其公司名称，如“已参加的网络研讨会 — Acme公司”。
 
-- **主要属性：**&#x200B;为活动类型选择最重要的字段。 对于“已参与的事件”活动，此字段是事件名称。 默认情况下，主要属性将作为活动类型的每个触发器或过滤器中的参数显示。 其值也会显示在人员的活动日志中，而无需深入查看活动。
+- **主要属性：** Select是活动类型最重要的字段。 对于“已参与的事件”活动，此字段是事件名称。 默认情况下，主要属性将作为活动类型的每个触发器或过滤器中的参数显示。 其值也会显示在人员的活动日志中，而无需深入查看活动。
 
 新的自定义活动类型已创建为草稿。 在添加该类型的活动记录之前批准该类型。 更新适用于草稿版本，并且必须先获得批准，然后才会显示在实时版本中。 在自定义活动类型获得批准并正在使用后，无法更改前面的字段。
 
@@ -668,7 +668,15 @@ POST /rest/v1/activities/external/type/{apiName}/attributes/delete.json
 
 输入成员是活动对象的数组。 一次最多可提交300条活动记录。
 
-`leadId`、`activityDate`、`activityTypeId`、`primaryAttributeValue`和属性成员是必需的。 属性数组必须包含非主属性。 请为其指定名称（字段名称）或apiName（API名称），并为要设置的值指定值。
+每个输入活动都需要以下字段：
+
+* `leadId`
+* `activityDate`
+* `activityTypeId`
+* `primaryAttributeValue`
+* `attributes`
+
+要设置辅助属性，请将其包含在`attributes`数组中，其中包含`apiName` （属性的API名称）和`value`。 使用`apiName`，而不是显示名称或`name`字段。
 
 ```http
 POST /rest/v1/activities/external.json
