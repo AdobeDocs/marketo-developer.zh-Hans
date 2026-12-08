@@ -181,7 +181,7 @@ ht-degree: 0%
 | 导入静态列表 | “检查附加的文件以导入到Static List NA Marketing Directors in US Nurture Program， Default Workspace中。 建议字段映射、重复处理、必需列表创建和成员资格更新。 在导入之前等待审批。 如果无法上传或导入文件，请报告手动步骤。” |
 | 创建表单 | “在‘主动营销计划’下提交一个名为‘邀请技术领导’的表单，用于NA培养计划。 解析字段API名称中的名字、姓氏、公司、电子邮件地址和职务。 与我确认必填字段和同意要求。 请等待批准，然后再创建表单，并将表单保留为未发布。” |
 | 比较CRM结果 | “使用批准的Marketo和CRM连接，按[性能指标和日期范围]比较[程序]。 提出连接键并解释归因限制。 报告聚合转化结果和不匹配的记录。 不要说营销互动促成了销售。” |
-| 准备潜在客户切换 | “在[批准的范围]中查找分数超过[阈值]的销售机会，这些销售机会是在天数&rbrack;前创建的时间超过&lbrack;的。 仅返回[已批准的字段]和覆盖范围摘要。 如果批准的文件和Slack工具已连接，请在[批准位置]准备电子表格，并为[收件人或渠道]准备草稿消息。 请验证收件人，并等待单独审批后再共享。” |
+| 准备潜在客户切换 | “在[批准的范围]中查找分数超过[阈值]的销售机会，这些销售机会是在天数]前创建的时间超过[的。 仅返回[已批准的字段]和覆盖范围摘要。 如果批准的文件和Slack工具已连接，请在[批准位置]准备电子表格，并为[收件人或渠道]准备草稿消息。 请验证收件人，并等待单独审批后再共享。” |
 
 ## 报表定义和限制
 
@@ -219,4 +219,4 @@ ht-degree: 0%
 
 当前字段和智能列表计数不建立过去状态。 将保留的活动用于历史记录。 静态列表事件不建立智能列表成员资格历史记录，缺少的事件不会证明从未发生交互。
 
-有关如何使用[!DNL Marketo] AI和[!DNL Marketo Engage] MCP服务器处理数据的信息，请参阅[数据信息](https://experienceleague.adobe.com/zh-hans/docs/marketo/using/product-docs/marketo-ai/data-information)。
+有关如何使用[!DNL Marketo] AI和[!DNL Marketo Engage] MCP服务器处理数据的信息，请参阅[数据信息](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/marketo-ai/data-information)。
