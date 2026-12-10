@@ -12,18 +12,16 @@ role_v2:
 topic_v2:
   - id: e1e0219c-f879-479f-8427-888ed2a6e9c2
     internal-label: Insights
-source-git-commit: 3e6d310c5aec1a3435424fb122b71d825db5af0e
+source-git-commit: 1a6d5aff62b04dfa1d720d19babd534d327875e7
 workflow-type: tm+mt
-source-wordcount: 1342
-ht-degree: 3%
-
+source-wordcount: '1501'
+ht-degree: 2%
 ---
-
 # 数据流
 
 >[!NOTE]
 >
->有关数据流的当前信息现在位于[使用数据流](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-data-streams#)。
+>有关当前的Adobe I/O Events设置说明，请参阅[使用数据流](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-data-streams)。 本页后面介绍的直接交付设置与Adobe I/O Events注册不同。
 >
 
 数据流近乎实时地向外部系统提供大量Marketo Engage数据。 使用流式处理的数据来支持及时决策、有针对性的营销活动、外部营销流程和审核。
@@ -34,7 +32,13 @@ ht-degree: 3%
 - 减少API限制警报。
 - 在不运行批量导出的情况下提供数据。
 
-数据流适用于已购买[Marketo Engage性能层包](https://nation.marketo.com/t5/product-documents/marketo-engage-performance-tiers/ta-p/328835)的用户。
+对于Adobe I/O Events，[Marketo流先决条件](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-data-streams-setting-up-ga-stream)需要具有性能或Ultimate层包的启用IMS的Marketo Engage订阅。 还需要Adobe Experience Cloud中的开发人员或系统管理员帐户。 请联系您的Adobe代表以确认资格并请求启用受众。
+
+## Adobe I/O Events入门
+
+要在Adobe Developer Console中注册潜在客户活动事件，请按照[设置Marketo潜在客户活动数据流](https://developer.adobe.com/events/docs/guides/using/marketo/marketo-lead-activity-data-stream-setup)操作。
+
+有关端点要求，请参阅[Adobe I/O Events Webhook](https://developer.adobe.com/events/docs/guides/)。 本页后面的直接投放配置不是Adobe I/O Events的设置过程。
 
 ## 潜在客户活动数据流概述
 
@@ -44,10 +48,10 @@ ht-degree: 3%
 
 流可以包括：
 
-1. 更改了所有潜在客户字段和新创建的潜在客户。
-1. 所有记录的潜在客户活动类型。
-1. 已删除潜在客户。
-1. 所有潜在客户自定义对象（请求时）。 您无法选择单个自定义对象。
+- 更改了所有潜在客户字段和新创建的潜在客户。
+- 所有记录的潜在客户活动类型。
+- 已删除潜在客户。
+- 所有潜在客户自定义对象（请求时）。 您无法选择单个自定义对象。
 
 常见用例包括：
 
@@ -187,9 +191,11 @@ Marketo通知中心可以向某个电子邮件地址发送通知。 Notification
 
 以下部分介绍了从每个流接收数据所需的配置。 每个流都需要端点设置和集成代码。
 
-### 潜在客户活动数据流
+### 商机活动数据流直接交付
 
-Lead Activity Stream发送具有以下服务特征的已订阅的lead activity事件：
+此部分介绍了较早的直接投放集成，Adobe在集成中配置对REST端点的投放。 对于Adobe I/O Events注册，请改用[Adobe I/O Events入门](#get-started-with-adobe-io-events)。 以下服务特征和身份验证选项描述了直接交付，而不是Adobe I/O Events。
+
+直接投放发送具有以下服务特征的订阅潜在客户活动事件：
 
 - 默认情况下，每两秒推送一次数据。
 - 每个订阅使用100-500条记录的批次。
@@ -198,7 +204,7 @@ Lead Activity Stream发送具有以下服务特征的已订阅的lead activity�
 
 要实施潜在客户活动数据流，请执行以下操作：
 
-1. 公开可以从公共Internet接收带有JSON正文的POST请求的HTTP端点。 活动推送数据流将请求发送至：
+1. 公开可以从公共Internet接收带有JSON正文的POST请求的HTTP端点。
 1. 向Adobe提供以下信息：
    1. 适用于其订阅的Marketo Munchkin ID
    1. 步骤1中的端点的URL

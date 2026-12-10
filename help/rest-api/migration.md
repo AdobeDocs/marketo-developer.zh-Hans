@@ -14,16 +14,16 @@ subfeature_v2:
 role_v2:
   - id: c66ffd68-0f65-42bb-aa23-b4020f12e0bd
     internal-label: Admin
-source-git-commit: 5620f050ba834be3f6648650b5cc7d781ea394bf
+source-git-commit: 1a6d5aff62b04dfa1d720d19babd534d327875e7
 workflow-type: tm+mt
 source-wordcount: '311'
 ht-degree: 0%
 ---
 # 获取潜在客户API更新
 
-从2026年9月30日开始，如果目标列表包含10,000个或更多潜在客户，对[获取潜在客户活动](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadActivitiesUsingGET)或[获取潜在客户更改](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadChangesUsingGET)端点（包含`listId`参数）的调用将失败。 端点将返回1003错误代码，指示目标静态列表具有过多记录。
+从2027-03-15开始，如果目标列表包含10,000个或更多潜在客户，则对[获取潜在客户活动](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadActivitiesUsingGET)或[获取潜在客户更改](https://developer.adobe.com/marketo-apis/api/mapi#operation/getLeadChangesUsingGET)端点（包含`listId`参数）的调用将失败。 端点将返回1003错误代码，指示目标静态列表具有过多记录。
 
-此更改会影响一个或多个最近的API调用。 为避免服务中断，您可能需要在2026年9月30日之前更新应用程序与Marketo的集成方式。
+此更改会影响一个或多个最近的API调用。 为避免服务中断，您可能需要在2027-03-15之前更新应用程序与Marketo的集成方式。
 
 这些查询通常会创建没有潜在结果的搜索，或在查找结果之前超时。 限制设置大小可提高查询响应性，并帮助搜索及时完成。
 

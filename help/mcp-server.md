@@ -34,10 +34,10 @@ role_v2:
 topic_v2:
   - id: bbbea26f-9621-49eb-9ab8-e06fb3bbce8c
     internal-label: Artificial intelligence
-source-git-commit: bb542198749449d8e6b3281e76c8624ad488141c
+source-git-commit: 65731bff35cc3480b29193e745d0d38096696787
 workflow-type: tm+mt
-source-wordcount: '2485'
-ht-degree: 0%
+source-wordcount: '2548'
+ht-degree: 1%
 ---
 
 # [!DNL Marketo Engage] MCP服务器
@@ -46,11 +46,9 @@ ht-degree: 0%
 
 当您的AI工具调用MCP服务器时，服务器使用该请求中的凭据执行相应的REST API调用。 您无需安装、部署或运行服务器端软件。
 
-有关如何使用Marketo AI和Marketo Engage MCP服务器处理数据的更多信息，请参阅[数据信息](https://experienceleague.adobe.com/zh-hans/docs/marketo/using/product-docs/marketo-ai/data-information)页。
-
 >[!IMPORTANT]
 >
->模型上下文协议(MCP)是一种新兴的开源标准，可能会带来安全性或可靠性风险。 Adobe MCP服务器集成和相关文档按“原样”提供，不提供任何类型的担保。
+>模型上下文协议(Model Context Protocol，MCP)是一种新兴的开源标准，它存在安全或可靠性风险。 Adobe MCP服务器集成和相关文档按“原样”提供，不提供任何类型的担保。
 >将MCP客户端或服务器连接到Adobe产品是客户选择的配置，客户负责评估任何MCP集成的安全性和适用性。 Adobe对于因错误配置、滥用MCP、第三方实施中的漏洞或通过支持MCP的工作流执行的意外操作而产生的问题，概不负责。
 >为了降低风险，Adobe鼓励您在生产使用之前在沙盒环境中测试集成，并在确认或依赖集成之前，仔细审查和验证所有MCP启动的操作和响应。
 
@@ -85,7 +83,7 @@ CRM访问、[!DNL Slack]消息传递和文件生成需要在AI助手中拥有单
 
 **MCP不是：**
 
-* 使用、托管或运行任何AI或机器学习模型。 所有AI处理都发生在AI工具中，而不是MCP中
+* 使用、托管或运行任何AI或机器学习模型。 AI工具执行所有AI处理，而不是MCP
 * 对任何数据进行培训或从中学习，包括您的客户数据
 * 生成预测、建议或决策。 决策是下游人工智能工具或用户的责任
 * 在请求之间存储或保留凭据、请求数据或会话状态
@@ -98,7 +96,7 @@ MCP请求和响应可以包括潜在客户级别的数据和个人信息。 仅�
 * 启用了REST API访问权限的[!DNL Marketo]实例
 * 为您的Munchkin帐户ID启用了MCP访问
 * 在[!DNL Marketo] LaunchPoint中创建API凭据的管理员访问权限
-* 一个兼容MCP的人工智能客户端，它支持可流式处理的HTTP和自定义请求标头，或如下所述的Claude Desktop桥
+* 一个与MCP兼容的AI客户端，它支持可流式处理的HTTP和自定义请求标头
 * 对MCP服务器URL的网络访问： `https://marketo-mcp.adobe.io/mcp`
 
 ## 获取Marketo凭据
@@ -134,35 +132,27 @@ MCP请求和响应可以包括潜在客户级别的数据和个人信息。 仅�
 
 >[!TAB 克劳德桌面]
 
-### 克劳德桌面 {#claude-desktop}
+### 克劳德桌面/Web {#claude-desktop}
 
-要连接到Claude Desktop，请下载[marketo-mcp-bridge.zip](assets/marketo-mcp-bridge.zip)并将其解包。 将`marketo-mcp-bridge.mjs`放置到已知位置，并在下面的配置中使用其绝对路径。
+Claude直接连接到托管的MCP服务器。 您无需安装Node.js、下载网桥或编辑`claude_desktop_config.json`。
 
-您还需要在计算机上安装受支持的LTS版本的Node.js。 桥不需要额外的npm包。
+1. 转到&#x200B;**[!UICONTROL Customize]** > **[!UICONTROL Connectors]**。
+1. Select **[!UICONTROL Add]** > **[!UICONTROL Add custom connector]**。
+1. 输入`https://marketo-mcp.adobe.io/mcp`，然后选择&#x200B;**[!UICONTROL Continue]**。
+1. 输入连接器名称，并选择&#x200B;**[!UICONTROL No sign-in]**&#x200B;作为登录方法。
+1. 在&#x200B;**[!UICONTROL Other options]**&#x200B;下，选择&#x200B;**[!UICONTROL Add extra header]**，滚动到“自定义标头……”，然后添加每个所需的标头：
 
-1. 打开Claude Desktop。
-1. 打开`claude_desktop_config.json`。 在macOS上，文件位于`~/Library/Application Support/Claude/`中。 在Windows上，它在`%APPDATA%\Claude\`中。 在开发人员设置菜单的版本中，选择&#x200B;**[!UICONTROL Settings]** > **[!UICONTROL Developer]** > **[!UICONTROL Edit Config]**&#x200B;以将其打开。
-1. 在`mcpServers`下添加以下条目，并保留任何现有设置。 将路径和凭据占位符替换为您的值：
+   | 标头 | 值 |
+   | ------ | ----- |
+   | `X-Marketo-Client-Id` | 您的客户端ID |
+   | `X-Marketo-Client-Secret` | 您的客户端密码 |
+   | `X-Marketo-Munchkin-Id` | 您的Munchkin帐户ID |
 
-```json
-{
-  "mcpServers": {
-    "marketo-mcp": {
-      "command": "node",
-      "args": ["/path/to/marketo-bridge/marketo-mcp-bridge.mjs"],
-      "env": {
-        "MARKETO_MCP_PROD_CLIENT_ID": "<your-client-id>",
-        "MARKETO_MCP_PROD_CLIENT_SECRET": "<your-client-secret>",
-        "MARKETO_MCP_PROD_MUNCHKIN_ID": "<your-munchkin-id>"
-      }
-    }
-  }
-}
-```
+1. 选择 **[!UICONTROL Add]**。
 
-1. 重新启动Claude Desktop。
+对于团队和企业计划，所有者或授权管理员必须在&#x200B;**[!UICONTROL Organization settings]** > **[!UICONTROL Connectors]**&#x200B;下添加连接器，成员才能连接到该连接器。 如果Claude不批准自定义标题名称，请联系慈善支持以请求批准。
 
-如果Claude Desktop找不到Node.js，请将`command`中的`node`替换为Node.js可执行文件的绝对路径。 有关详细信息，请参阅[连接到本地MCP服务器](https://modelcontextprotocol.io/docs/develop/connect-local-servers){target="_blank"}。
+添加连接器后，从聊天编辑器中为要使用该连接器的每个对话启用它。 请参阅[Claude的远程MCP连接器帮助](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp){target="_blank"}。
 
 >[!TAB 游标]
 
@@ -185,7 +175,7 @@ MCP请求和响应可以包括潜在客户级别的数据和个人信息。 仅�
 }
 ```
 
-确认已在客户端的MCP设置中打开服务器。 有关详细信息，请参阅[Cursor MCP配置](https://cursor.com/docs/context/mcp){target="_blank"}。
+确认已在客户端的MCP设置中打开服务器。 查看[Cursor的MCP帮助](https://docs.grok.com/build/agents-window/mcp){target="_blank"}。
 
 >[!TAB 克劳德代码CLI]
 
@@ -201,7 +191,7 @@ claude mcp add --transport http marketo \
   --header "X-Marketo-Munchkin-Id: YOUR-MUNCHKIN-ID"
 ```
 
-该命令会为当前项目添加服务器和您的用户帐户。 要使其在项目间可用，请添加`--scope user`。 在Claude Code中，运行`/mcp`以检查连接。 有关详细信息，请参阅[克劳德代码MCP配置](https://code.claude.com/docs/en/mcp){target="_blank"}。
+该命令会为当前项目添加服务器和您的用户帐户。 要使其在项目间可用，请添加`--scope user`。 要检查克劳德代码中的连接，请运行`/mcp`。 查看[克劳德代码的MCP帮助](https://code.claude.com/docs/en/mcp){target="_blank"}。
 
 该命令将提供的标头值存储在客户端配置中。
 
@@ -223,30 +213,13 @@ X-Marketo-Munchkin-Id = "MARKETO_MUNCHKIN_ID"
 
 在运行代码库的进程环境中设置`MARKETO_CLIENT_ID`、`MARKETO_CLIENT_SECRET`和`MARKETO_MUNCHKIN_ID`。 `env_http_headers`中的值是环境变量名称，而不是凭据。
 
-启动新的Codex会话并运行`/mcp`以检查连接。 有关详细信息，请参阅[代码MCP配置](https://developers.openai.com/codex/mcp){target="_blank"}。
+启动新的Codex会话并运行`/mcp`以检查连接。 请参阅[OpenAI的代码MCP帮助](https://learn.chatgpt.com/docs/extend/mcp?surface=cli){target="_blank"}。
 
 >[!TAB Gemini CLI]
 
 ### Gemini CLI
 
-若要将[!DNL Marketo Engage] MCP服务器添加到Gemini CLI，请将以下`mcpServers`条目添加到项目目录中的`.gemini/settings.json`或用户帐户的`~/.gemini/settings.json`。 保留所有现有设置并将凭据占位符替换为您的值。
-
-```json
-{
-  "mcpServers": {
-    "marketo": {
-      "httpUrl": "https://marketo-mcp.adobe.io/mcp",
-      "headers": {
-        "X-Marketo-Client-Id": "YOUR-CLIENT-ID",
-        "X-Marketo-Client-Secret": "YOUR-CLIENT-SECRET",
-        "X-Marketo-Munchkin-Id": "YOUR-MUNCHKIN-ID"
-      }
-    }
-  }
-}
-```
-
-或者，在外壳环境中设置`MARKETO_CLIENT_ID`、`MARKETO_CLIENT_SECRET`和`MARKETO_MUNCHKIN_ID`并运行以下命令。 shell在CLI将标头值存储在用户配置中之前扩展变量：
+要将[!DNL Marketo Engage] MCP服务器添加到您的用户配置中，请在外壳环境中设置`MARKETO_CLIENT_ID`、`MARKETO_CLIENT_SECRET`和`MARKETO_MUNCHKIN_ID`。 然后运行以下命令：
 
 ```bash
 gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp \
@@ -257,13 +230,34 @@ gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp
 
 保存的标题值是凭据，而不是环境变量引用。 保护配置文件，不要将其提交到版本控制。
 
-重新启动会话并运行`/mcp`以检查连接。 有关详细信息，请参阅[Gemini CLI MCP配置](https://geminicli.com/docs/tools/mcp-server/){target="_blank"}。
+若要改为将服务器添加到一个项目，请省略`-s user`并从项目目录运行该命令。 若要手动配置服务器，请在`.gemini/settings.json`或`~/.gemini/settings.json`中的`mcpServers`下添加相同的服务器和标头值。
+
+重新启动会话并运行`/mcp`以检查连接。 请参阅[Gemini CLI的MCP帮助](https://geminicli.com/docs/tools/mcp-server/){target="_blank"}。
 
 >[!TAB 使用GitHub Copilot的 VS代码]
 
 ### 使用GitHub Copilot的VS代码 {#vscode}
 
-对最新版本的VS代码使用便携式Copilot配置。 在`~/.copilot/mcp-config.json`中的`mcpServers`下添加以下条目，如果设置`COPILOT_HOME`，则在`$COPILOT_HOME/mcp-config.json`下添加以下条目。 保留任何现有服务器：
+使用引导式设置将服务器添加到Copilot：
+
+1. 在Copilot聊天会话中，选择Copilot界面。
+1. 运行&#x200B;**[!UICONTROL Chat: Open Customizations]**，然后选择&#x200B;**[!UICONTROL MCP Servers]** > **[!UICONTROL Add Server]**。
+1. 输入服务器名称和`https://marketo-mcp.adobe.io/mcp`。
+1. Select **[!UICONTROL HTTP]**，然后选择&#x200B;**[!UICONTROL Global]** > **[!UICONTROL Copilot Global]**。
+1. 添加三个必需的标头：
+
+   | 标头 | 值 |
+   | ------ | ----- |
+   | `X-Marketo-Client-Id` | `${MARKETO_CLIENT_ID}` |
+   | `X-Marketo-Client-Secret` | `${MARKETO_CLIENT_SECRET}` |
+   | `X-Marketo-Munchkin-Id` | `${MARKETO_MUNCHKIN_ID}` |
+
+1. 在运行VS Code或远程主机的环境中设置三个环境变量。
+1. 保存配置，启动新的Copilot会话。
+
+查看所有服务器信任提示。 然后要求Copilot列出可用的[!DNL Marketo]通道以验证连接。
+
+要在不使用引导式设置的情况下配置服务器，请在`~/.copilot/mcp-config.json`中将此条目添加到`mcpServers`，如果设置`COPILOT_HOME`，则在`$COPILOT_HOME/mcp-config.json`中添加此条目。 保留任何现有服务器：
 
 ```json
 {
@@ -282,11 +276,7 @@ gemini mcp add --transport http -s user marketo https://marketo-mcp.adobe.io/mcp
 }
 ```
 
-在运行VS Code或连接到服务器的远程主机的环境中设置三个环境变量。 启动新的Copilot会话并查看任何服务器信任提示。
-
-若要改用引导式设置，请在聊天会话中选择Copilot环境，运行&#x200B;**[!UICONTROL Chat: Open Customizations]**，然后选择&#x200B;**[!UICONTROL MCP Servers]** > **[!UICONTROL Add Server]**。 输入服务器URL并选择&#x200B;**[!UICONTROL Global]** > **[!UICONTROL Copilot Global]**。 然后，将标头添加到保存的配置。
-
-本机Copilot配置使用`mcpServers`和`${MARKETO_CLIENT_ID}`引用。 编辑器管理的文件（如`.vscode/mcp.json`）使用单独的`servers`格式和`${env:MARKETO_CLIENT_ID}`引用。 Copilot工具不能直接读取这些文件；只能转发符合条件的定义。 不要将这两种格式混用。 有关详细信息，请参阅[VS代码MCP配置](https://code.visualstudio.com/docs/agents/reference/mcp-configuration){target="_blank"}。
+本机Copilot配置使用`mcpServers`和`${MARKETO_CLIENT_ID}`引用。 编辑器管理的文件（如`.vscode/mcp.json`）使用单独的`servers`格式和`${env:MARKETO_CLIENT_ID}`引用。 Copilot配置不会直接读取这些文件；只能转发符合条件的定义。 不要将这两种格式混用。 查看[VS代码的MCP配置帮助](https://code.visualstudio.com/docs/agents/reference/mcp-configuration){target="_blank"}。
 
 >[!TAB Copilot Studio]
 
@@ -336,13 +326,21 @@ securityDefinitions: {}
 security: []
 ```
 
-保存或更新连接器，返回到Copilot Studio，然后将其添加到您的代理。 创建连接并在出现提示时提供三个标头值。 将凭据保留在OpenAPI定义和代理说明之外。 有关详细信息，请参阅[将代理连接到现有的MCP服务器](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent){target="_blank"}。
+保存或更新连接器，然后返回Copilot Studio。 将连接器添加到代理中，并打开连接器的&#x200B;**[!UICONTROL Inputs]**&#x200B;部分。 将每个标头添加为输入，并从连接或受控Power Fx表达式提供其值。 请勿在OpenAPI定义和代理说明中包含凭据。
+
+如果更新现有连接器的OpenAPI定义，请移除该连接器，并在使用该连接器的每个代理中重新添加它。 代理必须先刷新其连接器输入，更改才可用。
+
+>[!IMPORTANT]
+>
+>Copilot Studio自定义标头支持在以`X-`开头的转发标头名称时出现问题。 验证所有三个精确的Marketo标头名称是否都可到达服务器。 如果标头未转发，请联系Microsoft支持部门；请勿重命名，因为Marketo MCP服务器需要这些名称。
+
+请参阅[Microsoft帮助以将代理连接到现有MCP服务器](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent){target="_blank"}和[在Copilot Studio](https://microsoft.github.io/mcscatblog/posts/mcp-custom-headers/){target="_blank"}中将自定义标头添加到MCP连接器。
 
 >[!TAB Grean]
 
 ### Glean {#glean}
 
-要将Glean连接到[!DNL Marketo Engage] MCP服务器，请按照[Glean的远程MCP设置说明](https://docs.glean.com/administration/tools/connect-remote-mcp-servers-to-glean){target="_blank"}添加`https://marketo-mcp.adobe.io/mcp`。 首先检查&#x200B;**[!UICONTROL Connectors]**&#x200B;目录。 对于自定义或未列出的服务器，请使用&#x200B;**[!UICONTROL Admin console]** > **[!UICONTROL Platform]** > **[!UICONTROL Tools]** > **[!UICONTROL Import tools from MCP server]**。
+若要添加`https://marketo-mcp.adobe.io/mcp`，请按照[Grean的MCP服务器设置帮助](https://docs.glean.com/administration/tools/connect-remote-mcp-servers-to-glean){target="_blank"}操作。 首先检查&#x200B;**[!UICONTROL Connectors]**&#x200B;目录。 对于自定义或未列出的服务器，请使用&#x200B;**[!UICONTROL Admin console]** > **[!UICONTROL Platform]** > **[!UICONTROL Tools]** > **[!UICONTROL Import tools from MCP server]**。
 
 [Glean支持团队必须配置下面的自定义标头](https://docs.glean.com/administration/tools/mcp-custom-headers){target="_blank"}。 在支持请求中包含服务器名称、URL和所需的标头名称，并协调凭据值的安全处理。 仅标准API密钥连接不提供所有三个标头。
 
@@ -358,7 +356,7 @@ security: []
 
 ### 其他工具 {#other-tools}
 
-Adobe承载[!DNL Marketo] MCP服务器并在公共URL上公开它。 任何支持通过可流式传输HTTP传输远程服务器的MCP客户端都可以连接到该客户端。
+Adobe承载[!DNL Marketo] MCP服务器并在公共URL上公开它。 任何支持通过可流式传输HTTP传输远程服务器的MCP客户端均连接到该客户端。
 支持直接远程HTTP连接的客户端不需要桥接器或本地安装的服务器软件。 如果您的工具未在上面列出，请使用下面的连接详细信息来手动配置它。
 
 **连接详细信息：**
@@ -417,11 +415,11 @@ Adobe承载[!DNL Marketo] MCP服务器并在公共URL上公开它。 任何支�
 
 ### 凭据处理
 
-* 客户凭据不会保留在服务器端，而是由客户端根据请求提供，这有助于限制服务中的凭据泄露。
+* 该服务不会保留客户凭据，客户端会根据请求提供这些凭据，这有助于限制服务中的凭据泄露。
 
 ### API交互模型
 
-* 代理使用：代理可以使用MCP服务器调用支持的Marketo API。
+* 代理使用：代理使用MCP服务器调用支持的Marketo API。
 * 身份验证模型对齐：此服务使用针对Marketo API记录的相同外部API身份验证模型。
 
 ### 身份验证和授权
@@ -433,7 +431,7 @@ Adobe承载[!DNL Marketo] MCP服务器并在公共URL上公开它。 任何支�
 
 * 安全日志记录：结构化JSON日志通过Fluent Bit路由到Splunk，并具有敏感数据屏蔽和额外过滤功能以支持合规性要求。
 * 审计支持：这些控制措施支持对服务可用性、安全相关事件和业务质量进行持续监测。
-* 无服务器端密钥存储：客户凭据不由MCP部署存储，必须由客户端根据请求提供。
+* 无服务器端密钥存储： MCP部署不存储客户凭据，客户端必须根据请求提供这些凭据。
 * 令牌处理：访问令牌的生命周期短，令牌响应标记为no-store，并且令牌通过标准授权机制而不是查询字符串传输被接受。
 * 基于角色的操作访问：管理部署访问通过Adobe基础架构角色和基于组的控件进行控制，而数据平面权限继承自客户的Marketo API用户配置。
 * 审核和可观察性：启用了安全日志记录、掩蔽、监控和警报，以支持调查、服务运行状况跟踪和运营监督。
