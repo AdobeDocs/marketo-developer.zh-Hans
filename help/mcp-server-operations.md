@@ -219,4 +219,4 @@ ht-degree: 0%
 
 当前字段和智能列表计数不建立过去状态。 将保留的活动用于历史记录。 静态列表事件不建立智能列表成员资格历史记录，缺少的事件不会证明从未发生交互。
 
-有关如何使用[!DNL Marketo] AI和[!DNL Marketo Engage] MCP服务器处理数据的信息，请参阅[数据信息](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/marketo-ai/data-information)。
+有关如何使用[!DNL Marketo] AI和[!DNL Marketo Engage] MCP服务器处理数据的信息，请参阅[数据信息](https://experienceleague.adobe.com/zh-hans/docs/marketo/using/product-docs/marketo-ai/data-information)。
